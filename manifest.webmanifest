@@ -1,7 +1,7 @@
 {
   "name": "Impulse Games",
   "short_name": "Impulse",
-  "description": "A browser arcade of remastered games. Play Impulse FTL, Impulse Circuit, Impulse N-Fred, and Impulse Tato.",
+  "description": "A browser arcade of six remastered games: FTL, Cards, Circuit, N-Fred, Skybreaker, and Tato.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

@@ -2,7 +2,7 @@
 
 Browser arcade for Bryan's remastered games. The site is static files at the repository root. GitHub Pages serves `main` with no build. `.nojekyll` keeps Jekyll from touching those files.
 
-Live titles today: [Impulse FTL](https://impulsebsd.github.io/impulse-ftl/), [Impulse Circuit](https://impulsebsd.github.io/impulse-circuit/), [Impulse N-Fred](https://impulsebsd.github.io/impulse-n-fred/), and [Impulse Tato](https://impulsebsd.github.io/impulse-tato/).
+Live titles today: [Impulse FTL](https://impulsebsd.github.io/impulse-ftl/), [Impulse Cards](https://impulsebsd.github.io/impulse-cards/), [Impulse Circuit](https://impulsebsd.github.io/impulse-circuit/), [Impulse N-Fred](https://impulsebsd.github.io/impulse-n-fred/), [Impulse Skybreaker](https://impulsebsd.github.io/impulse-skybreaker/), and [Impulse Tato](https://impulsebsd.github.io/impulse-tato/).
 
 ## Add a game
 
