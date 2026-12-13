@@ -1,0 +1,76 @@
+{
+  "games": [
+    {
+      "name": "Impulse FTL",
+      "slug": "impulse-ftl",
+      "tagline": "Space-crew tactics roguelite.",
+      "playUrl": "https://impulsebsd.github.io/impulse-ftl/",
+      "sourceUrl": "https://github.com/impulsebsd/impulse-ftl",
+      "status": "live",
+      "accents": ["#5cefff", "#8d74ff", "#f3ecdf"],
+      "ground": "#07091c",
+      "thumbnail": null,
+      "motif": "flower"
+    },
+    {
+      "name": "Impulse Cards",
+      "slug": "impulse-cards",
+      "tagline": "Arcane card roguelike.",
+      "playUrl": "https://impulsebsd.github.io/impulse-cards/",
+      "sourceUrl": "https://github.com/impulsebsd/impulse-cards",
+      "status": "live",
+      "accents": ["#e4c27a", "#f6f1e6", "#9a8cff"],
+      "ground": "#120a24",
+      "thumbnail": null,
+      "motif": "sri-yantra"
+    },
+    {
+      "name": "Impulse Circuit",
+      "slug": "impulse-circuit",
+      "tagline": "Neon sacred-geometry action platformer with hookshot and Impulse Surge overdrive.",
+      "playUrl": "https://impulsebsd.github.io/impulse-circuit/",
+      "sourceUrl": "https://github.com/impulsebsd/impulse-circuit",
+      "status": "live",
+      "accents": ["#3ef0d0", "#ff4f9a", "#d7fff6"],
+      "ground": "#061412",
+      "thumbnail": null,
+      "motif": "metatron"
+    },
+    {
+      "name": "Impulse N-Fred",
+      "slug": "impulse-n-fred",
+      "tagline": "Co-op precision platformer.",
+      "playUrl": "https://impulsebsd.github.io/impulse-n-fred/",
+      "sourceUrl": "https://github.com/impulsebsd/impulse-n-fred",
+      "status": "live",
+      "accents": ["#3ddc8a", "#f0b429", "#ff7ab6"],
+      "ground": "#07140f",
+      "thumbnail": null,
+      "motif": "spiral"
+    },
+    {
+      "name": "Impulse Skybreaker",
+      "slug": "impulse-skybreaker",
+      "tagline": "Arcade dogfighter.",
+      "playUrl": "https://impulsebsd.github.io/impulse-skybreaker/",
+      "sourceUrl": "https://github.com/impulsebsd/impulse-skybreaker",
+      "status": "live",
+      "accents": ["#f0c14a", "#7ec8ff", "#ff8b6a"],
+      "ground": "#16110e",
+      "thumbnail": null,
+      "motif": "merkaba"
+    },
+    {
+      "name": "Impulse Tato",
+      "slug": "impulse-tato",
+      "tagline": "Arena shooter roguelite.",
+      "playUrl": "https://impulsebsd.github.io/impulse-tato/",
+      "sourceUrl": "https://github.com/impulsebsd/impulse-tato",
+      "status": "live",
+      "accents": ["#e07a45", "#3ecfcf", "#f0e2cf"],
+      "ground": "#140e0c",
+      "thumbnail": null,
+      "motif": "star-tiles"
+    }
+  ]
+}
