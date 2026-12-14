@@ -7,6 +7,7 @@ const GROUNDS = {
   spiral: "#07140f",
   merkaba: "#16110e",
   "star-tiles": "#140e0c",
+  iris: "#14101f",
 };
 
 function el(name, attrs, kids) {
@@ -86,108 +87,38 @@ function drawFlower(ink, ink2, ink3) {
   const g = el("g", { fill: "none", "stroke-linecap": "round" });
   const cx = 80;
   const cy = 80;
-  const r = 20;
+  const radius = 28;
   const centers = [[cx, cy]];
   for (let i = 0; i < 6; i += 1) {
     const angle = (Math.PI / 3) * i - Math.PI / 2;
-    centers.push([cx + r * Math.cos(angle), cy + r * Math.sin(angle)]);
-  }
-  for (let i = 0; i < 6; i += 1) {
-    const angle = (Math.PI / 3) * i + Math.PI / 6;
-    centers.push([cx + r * Math.sqrt(3) * Math.cos(angle), cy + r * Math.sqrt(3) * Math.sin(angle)]);
-  }
-  for (let i = 0; i < 6; i += 1) {
-    const angle = (Math.PI / 3) * i - Math.PI / 2;
-    centers.push([cx + 2 * r * Math.cos(angle), cy + 2 * r * Math.sin(angle)]);
-  }
-  for (const [x, y] of centers) {
-    g.append(circle(x, y, r, { stroke: ink, "stroke-width": "3.2", "stroke-opacity": "0.14" }));
+    centers.push([cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)]);
   }
   centers.forEach(([x, y], index) => {
-    const stroke = index === 0 ? ink : index < 7 ? ink3 : index < 13 ? ink2 : ink;
-    const opacity = index === 0 ? "1" : "0.88";
-    g.append(circle(x, y, r, { stroke, "stroke-width": "0.9", "stroke-opacity": opacity }));
-  });
-  g.append(circle(cx, cy, 2.6, { fill: ink, stroke: "none" }));
-  return g;
-}
-
-function lotus(cx, cy, count, inner, outer, rot, stroke) {
-  const g = el("g", { fill: "none", stroke, "stroke-width": "0.7" });
-  for (let i = 0; i < count; i += 1) {
-    const a0 = rot + (i * 2 * Math.PI) / count;
-    const a1 = a0 + (2 * Math.PI) / count;
-    const mid = (a0 + a1) / 2;
-    const x0 = cx + inner * Math.cos(a0);
-    const y0 = cy + inner * Math.sin(a0);
-    const x1 = cx + inner * Math.cos(a1);
-    const y1 = cy + inner * Math.sin(a1);
-    const xm = cx + outer * Math.cos(mid);
-    const ym = cy + outer * Math.sin(mid);
-    g.append(el("path", {
-      d: `M${x0.toFixed(2)} ${y0.toFixed(2)} Q${xm.toFixed(2)} ${ym.toFixed(2)} ${x1.toFixed(2)} ${y1.toFixed(2)}`,
+    g.append(circle(x, y, radius, {
+      stroke: index === 0 ? ink : index % 2 ? ink2 : ink3,
+      "stroke-width": "0.85",
+      "stroke-opacity": index === 0 ? "0.9" : "0.42",
     }));
-  }
+  });
+  g.append(circle(cx, cy, 2.1, { fill: ink, stroke: "none" }));
   return g;
 }
 
-function yantraTriangle(cx, cy, apexY, baseY, half, stroke) {
-  return polygon(
-    [
-      [cx, cy + apexY],
-      [cx - half, cy + baseY],
-      [cx + half, cy + baseY],
-    ],
-    { fill: "none", stroke, "stroke-width": "0.85", "stroke-linejoin": "round" },
-  );
-}
-
-function drawYantra(ink, ink2, ink3) {
-  const g = el("g", { fill: "none", "stroke-linejoin": "round", "stroke-linecap": "round" });
-  const gate = 10;
-  const door = 7;
-  const walls = [
-    [12, ink2, "0.8"],
-    [18, ink3, "0.55"],
-  ];
-  for (const [m, stroke, width] of walls) {
-    const edge = 160 - m;
-    const mid = 80;
-    const protrude = m === 12 ? door : 0;
-    const d = [
-      `M${m} ${m} H${mid - gate}`,
-      protrude ? `M${mid - gate} ${m} V${m - protrude} H${mid + gate} V${m}` : `M${mid - gate} ${m} H${mid + gate}`,
-      `M${mid + gate} ${m} H${edge} V${mid - gate}`,
-      protrude ? `M${edge} ${mid - gate} H${edge + protrude} V${mid + gate} H${edge}` : `M${edge} ${mid - gate} V${mid + gate}`,
-      `M${edge} ${mid + gate} V${edge} H${mid + gate}`,
-      protrude ? `M${mid + gate} ${edge} V${edge + protrude} H${mid - gate} V${edge}` : `M${mid + gate} ${edge} H${mid - gate}`,
-      `M${mid - gate} ${edge} H${m} V${mid + gate}`,
-      protrude ? `M${m} ${mid + gate} H${m - protrude} V${mid - gate} H${m}` : `M${m} ${mid + gate} V${mid - gate}`,
-      `M${m} ${mid - gate} V${m}`,
-    ].join(" ");
-    g.append(el("path", { d, stroke, "stroke-width": width, "stroke-opacity": "0.85" }));
-  }
-  g.append(circle(80, 80, 52, { stroke: ink3, "stroke-width": "0.55", "stroke-opacity": "0.7" }));
-  g.append(lotus(80, 80, 16, 40, 51, 0, ink2));
-  g.append(circle(80, 80, 38, { stroke: ink, "stroke-width": "0.5", "stroke-opacity": "0.55" }));
-  g.append(lotus(80, 80, 8, 27, 37, Math.PI / 8, ink));
-  const ups = [
-    [-30, 8, 26],
-    [-16, 18, 22],
-    [-4, 28, 16],
-    [8, 36, 10],
-  ];
-  const downs = [
-    [30, -8, 26],
-    [16, -18, 22],
-    [4, -28, 16],
-    [-6, -34, 11],
-    [-16, -40, 6],
-  ];
-  for (const spec of ups) g.append(yantraTriangle(80, 80, spec[0], spec[1], spec[2], ink));
-  for (const spec of downs) g.append(yantraTriangle(80, 80, spec[0], spec[1], spec[2], ink2));
-  g.append(circle(80, 80, 4.2, { stroke: ink, "stroke-width": "0.7" }));
-  g.append(circle(80, 80, 1.7, { fill: ink, stroke: "none" }));
+function drawYantra(ink, ink2) {
+  const g = el("g", { fill: "none", "stroke-linejoin": "round" });
+  g.append(circle(80, 80, 48, { stroke: ink2, "stroke-width": "0.7", "stroke-opacity": "0.4" }));
+  g.append(polygon(trianglePoints(80, 80, 34, -Math.PI / 2), {
+    fill: "none",
+    stroke: ink,
+    "stroke-width": "1.05",
+  }));
+  g.append(polygon(trianglePoints(80, 80, 34, Math.PI / 2), {
+    fill: "none",
+    stroke: ink2,
+    "stroke-width": "1.05",
+    "stroke-opacity": "0.75",
+  }));
+  g.append(circle(80, 80, 2, { fill: ink, stroke: "none" }));
   return g;
 }
 
@@ -195,47 +126,18 @@ function drawMetatron(ink, ink2) {
   const g = el("g", { fill: "none", "stroke-linejoin": "round" });
   const cx = 80;
   const cy = 80;
-  const step = 26;
-  const centers = [[cx, cy]];
-  for (let ring = 1; ring <= 2; ring += 1) {
-    for (let i = 0; i < 6; i += 1) {
-      const angle = (Math.PI / 3) * i - Math.PI / 2;
-      centers.push([cx + ring * step * Math.cos(angle), cy + ring * step * Math.sin(angle)]);
-    }
+  const radius = 40;
+  const ring = [];
+  for (let i = 0; i < 6; i += 1) {
+    const angle = (Math.PI / 3) * i - Math.PI / 2;
+    ring.push([cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)]);
   }
-  for (let i = 0; i < centers.length; i += 1) {
-    for (let j = i + 1; j < centers.length; j += 1) {
-      g.append(line(centers[i][0], centers[i][1], centers[j][0], centers[j][1], {
-        stroke: ink,
-        "stroke-width": "0.4",
-        "stroke-opacity": "0.38",
-      }));
-    }
+  g.append(polyline(ring, { stroke: ink2, "stroke-width": "1", "stroke-opacity": "0.8" }));
+  for (const [x, y] of ring) {
+    g.append(line(cx, cy, x, y, { stroke: ink, "stroke-width": "0.7", "stroke-opacity": "0.45" }));
+    g.append(circle(x, y, 1.8, { fill: ink2, stroke: "none" }));
   }
-  for (let i = 1; i < centers.length; i += 1) {
-    g.append(line(cx, cy, centers[i][0], centers[i][1], {
-      stroke: ink,
-      "stroke-width": "0.9",
-      "stroke-opacity": "0.9",
-    }));
-  }
-  const hex = (radius, stroke, width, opacity) => {
-    const ring = [];
-    for (let i = 0; i < 6; i += 1) {
-      const angle = (Math.PI / 3) * i - Math.PI / 2;
-      ring.push([cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)]);
-    }
-    return polyline(ring, { stroke, "stroke-width": width, "stroke-opacity": opacity });
-  };
-  g.append(hex(step, ink2, "1.15", "0.95"));
-  g.append(hex(step * 2, ink2, "1.25", "1"));
-  centers.forEach(([x, y], index) => {
-    g.append(circle(x, y, index === 0 ? 2.5 : 1.85, {
-      fill: ink2,
-      stroke: ink,
-      "stroke-width": "0.55",
-    }));
-  });
+  g.append(circle(cx, cy, 2.2, { fill: ink, stroke: "none" }));
   return g;
 }
 
@@ -258,24 +160,14 @@ function spiralPath(pts, attrs) {
   return el("path", { d, fill: "none", "stroke-linecap": "round", ...attrs });
 }
 
-function drawSpiral(ink, ink2, ink3) {
+function drawSpiral(ink, ink2) {
   const g = el("g", { fill: "none" });
-  const arms = [
-    [0, ink, "1.25", "0.95"],
-    [Math.PI, ink3, "1.15", "0.9"],
-    [Math.PI / 2, ink2, "0.7", "0.55"],
-  ];
-  for (const [phase, stroke, width, opacity] of arms) {
-    const pts = spiralPoints(phase, 2.35, 1.15);
-    g.append(spiralPath(pts, { stroke, "stroke-width": "3.4", "stroke-opacity": "0.12" }));
-    g.append(spiralPath(pts, { stroke, "stroke-width": width, "stroke-opacity": opacity }));
-    for (let i = 16; i < pts.length; i += 22) {
-      const radius = 1 + (i / pts.length) * 1.8;
-      g.append(circle(pts[i][0], pts[i][1], radius, { fill: i % 44 === 16 ? ink2 : ink3, stroke: "none", "fill-opacity": "0.9" }));
-    }
+  const pts = spiralPoints(0.4, 1.7, 2.2);
+  g.append(spiralPath(pts, { stroke: ink, "stroke-width": "1.15", "stroke-opacity": "0.8" }));
+  for (let i = 18; i < pts.length; i += 36) {
+    g.append(circle(pts[i][0], pts[i][1], 1.5, { fill: ink2, stroke: "none", "fill-opacity": "0.85" }));
   }
-  g.append(circle(80, 80, 2.2, { fill: ink2, stroke: "none" }));
-  g.append(circle(80, 80, 5.5, { stroke: ink2, "stroke-width": "0.6", "stroke-opacity": "0.7" }));
+  g.append(circle(80, 80, 2, { fill: ink2, stroke: "none" }));
   return g;
 }
 
@@ -288,24 +180,12 @@ function trianglePoints(cx, cy, radius, rotation) {
   return pts;
 }
 
-function drawMerkaba(ink, ink2, ink3) {
-  const g = el("g", { "stroke-linejoin": "round", "stroke-linecap": "round" });
-  g.append(circle(80, 74, 30, { fill: ink, "fill-opacity": "0.16", stroke: ink, "stroke-width": "0.8", "stroke-opacity": "0.7" }));
-  g.append(circle(80, 80, 58, { fill: "none", stroke: ink2, "stroke-width": "0.55", "stroke-opacity": "0.45" }));
-  g.append(line(22, 116, 138, 116, { stroke: ink3, "stroke-width": "0.6", "stroke-opacity": "0.55" }));
-  g.append(line(80, 22, 80, 138, { stroke: ink2, "stroke-width": "0.45", "stroke-opacity": "0.35" }));
-  const up = trianglePoints(80, 78, 48, -Math.PI / 2);
-  const down = trianglePoints(80, 82, 48, Math.PI / 2);
-  const upSmall = trianglePoints(80, 78, 24, -Math.PI / 2);
-  const downSmall = trianglePoints(80, 82, 24, Math.PI / 2);
-  g.append(polygon(up, { fill: ink, "fill-opacity": "0.06", stroke: ink, "stroke-width": "1.35" }));
-  g.append(polygon(down, { fill: ink2, "fill-opacity": "0.05", stroke: ink2, "stroke-width": "1.35" }));
-  g.append(polygon(upSmall, { fill: "none", stroke: ink3, "stroke-width": "0.9" }));
-  g.append(polygon(downSmall, { fill: "none", stroke: ink3, "stroke-width": "0.9", "stroke-opacity": "0.85" }));
-  for (const vertex of up.concat(down)) {
-    g.append(circle(vertex[0], vertex[1], 1.7, { fill: ink3, stroke: "none" }));
-  }
-  g.append(circle(80, 80, 2.3, { fill: ink, stroke: "none" }));
+function drawMerkaba(ink, ink2) {
+  const g = el("g", { fill: "none", "stroke-linejoin": "round" });
+  g.append(circle(80, 80, 46, { stroke: ink2, "stroke-width": "0.7", "stroke-opacity": "0.4" }));
+  g.append(polygon(trianglePoints(80, 78, 34, -Math.PI / 2), { stroke: ink, "stroke-width": "1.1" }));
+  g.append(polygon(trianglePoints(80, 84, 34, Math.PI / 2), { stroke: ink2, "stroke-width": "1.1", "stroke-opacity": "0.75" }));
+  g.append(circle(80, 80, 2.2, { fill: ink, stroke: "none" }));
   return g;
 }
 
@@ -337,13 +217,28 @@ function octagram(cx, cy, radius, stroke, fill) {
 
 function drawTiles(ink, ink2) {
   const g = el("g");
-  const centers = [38, 80, 122];
-  for (const y of centers) {
-    for (const x of centers) g.append(octagram(x, y, 16, ink, ink2));
-  }
-  for (const y of [59, 101]) {
-    for (const x of [59, 101]) g.append(octagram(x, y, 7.5, ink2, ink));
-  }
+  g.append(circle(80, 80, 52, { fill: "none", stroke: ink2, "stroke-width": "0.6", "stroke-opacity": "0.28" }));
+  g.append(octagram(80, 80, 34, ink, ink2));
+  return g;
+}
+
+function drawIris(ink, ink2, ink3) {
+  const g = el("g", { fill: "none", "stroke-linecap": "round" });
+  g.append(el("path", {
+    d: "M26 112 Q80 96 134 112",
+    stroke: ink,
+    "stroke-width": "0.8",
+    "stroke-opacity": "0.4",
+  }));
+  g.append(circle(80, 76, 40, { stroke: ink2, "stroke-width": "0.7", "stroke-opacity": "0.32" }));
+  g.append(circle(80, 76, 24, { stroke: ink3, "stroke-width": "0.9", "stroke-opacity": "0.75" }));
+  g.append(el("path", {
+    d: "M46 98 Q80 46 114 98",
+    stroke: ink2,
+    "stroke-width": "1.15",
+    "stroke-opacity": "0.85",
+  }));
+  g.append(circle(80, 76, 2.3, { fill: ink3, stroke: "none" }));
   return g;
 }
 
@@ -354,6 +249,7 @@ const MOTIFS = {
   spiral: drawSpiral,
   merkaba: drawMerkaba,
   "star-tiles": drawTiles,
+  iris: drawIris,
 };
 
 function artSvg(game, index) {
