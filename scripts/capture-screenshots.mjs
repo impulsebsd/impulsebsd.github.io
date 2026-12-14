@@ -29,10 +29,18 @@ async function openGame(browser, slug) {
   const client = await context.newCDPSession(page);
   await client.send("Network.setCacheDisabled", { cacheDisabled: true });
   if (slug === "impulse-arena") {
+    await page.route("**/impulse-arena/assets/*.js", async (route) => {
+      const response = await route.fetch();
+      let body = await response.text();
+      const needle = "window.__ARENA__={snapshot:()=>this.snapshot(),command:n=>this.command(n),pose:n=>this.pose(n),lookAtNearest:()=>this.lookAtNearest()}";
+      if (!body.includes(needle)) throw new Error("Arena capture hook was not in the live build");
+      body = body.replace(needle, `${needle.slice(0, -1)},player:this.player,horde:this.horde}`);
+      await route.fulfill({ response, body });
+    });
     await page.addInitScript(() => {
       localStorage.setItem("impulse-arena-settings-v1", JSON.stringify({
         tutorialDone: true,
-        map: "yard",
+        map: "crucible",
         quality: "high",
         autoFireTouched: true,
       }));
@@ -222,42 +230,60 @@ const drivers = {
       const state = debug.getState();
       if (!state.autoAim) debug.dispatch({ type: "toggle_auto_aim" });
       debug.dispatch({ type: "debug_set_godmode", enabled: true });
+      debug.dispatch({ type: "debug_warp_wave", wave: 5 });
     });
-    const dirs = ["KeyA", "KeyW", "KeyD", "KeyS"];
-    let caught = false;
-    for (let step = 0; step < 40; step += 1) {
+    let best = { score: -1, file: "" };
+    for (let step = 0; step < 48; step += 1) {
       const snap = await page.evaluate(() => {
         const debug = window.__KRUNKED_DEBUG__;
         const state = debug.getState();
         if (state.screen === "level_up") debug.dispatch({ type: "level_up_pick", index: 0 });
         if (state.screen === "shop") debug.dispatch({ type: "shop_next_wave" });
         if (state.screen === "crate_modal") debug.dispatch({ type: "crate_keep" });
+        state.camera.zoom = 2.25;
+        const hints = document.querySelector(".kt-hud-hints");
+        if (hints) hints.style.visibility = "hidden";
         const coach = document.querySelector(".kt-coach");
-        const coachOn = !!(coach && getComputedStyle(coach).display !== "none");
+        if (coach) coach.style.display = "none";
+        let ax = 0;
+        let ay = 0;
+        let near = 0;
+        for (const enemy of state.enemies || []) {
+          const dx = enemy.x - state.player.x;
+          const dy = enemy.y - state.player.y;
+          ax += dx;
+          ay += dy;
+          if (Math.hypot(dx, dy) < 260) near += 1;
+        }
         return {
           screen: state.screen,
-          wave: state.wave,
-          enemies: (state.enemies || []).length,
-          projectiles: (state.projectiles || []).length,
-          coachOn,
+          near,
+          shots: (state.projectiles || []).length,
+          ax,
+          ay,
+          count: (state.enemies || []).length,
         };
       });
-      if (snap.screen === "game_over") break;
-      if (snap.screen === "combat" && !snap.coachOn && snap.enemies >= 4 && (snap.projectiles >= 1 || step >= 12)) {
-        caught = true;
-        break;
+      if (snap.screen === "combat" && snap.near >= 6 && step >= 18) {
+        const file = path.join(os.tmpdir(), `tato-frame-${step}.png`);
+        await page.screenshot({ path: file });
+        const score = snap.near * 40 + snap.shots * 20 + await scoreTatoFrame(file);
+        if (score > best.score) best = { score, file };
+        if (snap.near >= 8 && score > best.score - 1 && step >= 28) break;
       }
-      const dir = dirs[step % dirs.length];
-      await page.keyboard.down(dir);
-      await page.mouse.move(520 + (step % 5) * 60, 300 + (step % 3) * 40);
-      await page.waitForTimeout(650);
-      await page.keyboard.up(dir);
+      if (snap.count > 0 && snap.near < 6) {
+        const key = Math.abs(snap.ax) > Math.abs(snap.ay)
+          ? (snap.ax > 0 ? "KeyD" : "KeyA")
+          : (snap.ay > 0 ? "KeyS" : "KeyW");
+        await page.keyboard.down(key);
+        await page.waitForTimeout(200);
+        await page.keyboard.up(key);
+      } else {
+        await page.waitForTimeout(160);
+      }
     }
-    if (!caught) throw new Error("tato never reached a visible fight");
-    await page.evaluate(() => {
-      const hints = document.querySelector(".kt-hud-hints");
-      if (hints) hints.style.visibility = "hidden";
-    });
+    if (!best.file) throw new Error("tato never reached a crowded later wave");
+    page._shot = best.file;
   },
   async "impulse-bonk"(page) {
     await page.getByRole("button", { name: /GOT IT/i }).click().catch(() => {});
@@ -270,29 +296,65 @@ const drivers = {
     await page.keyboard.up("d");
   },
   async "impulse-arena"(page) {
-    await page.waitForFunction(() => window.__ARENA__, null, { timeout: 20000 });
-    await page.locator('button.map[data-map="yard"]').click();
-    await button(page, "DROP IN");
-    await page.waitForFunction(() => {
-      const snap = window.__ARENA__.snapshot();
-      return snap.mode === "playing" && snap.phase === "combat" && snap.enemies >= 3 && snap.map === "yard";
-    }, null, { timeout: 90000 });
-    // Live spawns path in across the yard, so only one Skitter reaches the camera.
-    // Frame the same wave's Skitter, caster, and bulwark together once combat has started.
-    await page.evaluate(() => window.__ARENA__.pose("wave"));
-    await page.waitForFunction(() => {
-      const snap = window.__ARENA__.snapshot();
-      return snap.phase === "combat" && snap.enemies >= 3 && snap.wave >= 3;
-    }, null, { timeout: 15000 });
-    await page.evaluate(() => {
+    await page.waitForFunction(() => window.__ARENA__?.horde, null, { timeout: 20000 });
+    await page.locator('button.map[data-map="crucible"]').click();
+    await page.evaluate(async () => {
+      await window.__ARENA__.pose("deck");
+      const { player, horde } = window.__ARENA__;
+      player.x = 0.15;
+      player.y = 0;
+      player.z = -9.2;
+      player.pitch = -0.02;
+      player.yaw = 0;
+      const byKind = (kind) => horde.pool.find((enemy) => enemy.kind === kind && enemy.group);
+      const place = (enemy, x, z, attack) => {
+        enemy.active = true;
+        enemy.x = x;
+        enemy.z = z;
+        enemy.floorY = 0;
+        enemy.group.visible = true;
+        enemy.group.position.set(x, 0, z);
+        enemy.yaw = Math.atan2(-(player.x - x), -(player.z - z));
+        enemy.group.rotation.y = enemy.yaw;
+        if (attack) {
+          enemy.state = "lunge";
+          enemy.timer = 8;
+          enemy.poseAttack();
+          enemy.rig?.play("attack");
+        }
+      };
+      place(byKind("skitter"), -0.85, -11.6, true);
+      place(byKind("caster"), 3.8, -18.6, false);
+      const bulwark = byKind("bulwark");
+      bulwark.active = false;
+      bulwark.group.visible = false;
       const banner = document.getElementById("banner");
       if (banner) banner.hidden = true;
-      window.__ARENA__.command({ fire: true, seconds: 0.25 });
     });
-    await page.waitForTimeout(280);
+    await page.waitForTimeout(650);
     await hideAim(page);
   },
 };
+
+async function scoreTatoFrame(file) {
+  const script = `
+from PIL import Image
+im = Image.open(__import__("sys").argv[1]).convert("RGB")
+w, h = im.size
+px = im.load()
+teal = orange = 0
+for y in range(int(h * 0.18), int(h * 0.82), 2):
+    for x in range(int(w * 0.18), int(w * 0.82), 2):
+        r, g, b = px[x, y]
+        if 30 < r < 190 and g > 110 and b > 90 and g + 15 > r:
+            teal += 1
+        if r > 185 and 50 < g < 170 and b < 100:
+            orange += 1
+print(teal + orange * 3)
+`;
+  const { stdout } = await execFileAsync("python3", ["-c", script, file]);
+  return Number(stdout.trim()) || 0;
+}
 
 async function scoreCardFrame(file) {
   const script = `
