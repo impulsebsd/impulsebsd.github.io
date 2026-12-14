@@ -2,12 +2,14 @@
 //
 //   npm install playwright-core
 //   CHROME_PATH=/usr/bin/google-chrome node scripts/capture-screenshots.mjs
+//   node scripts/capture-screenshots.mjs impulse-arena impulse-tato
 //
 // Needs a local Chromium and Python with Pillow. Each WebP stays under about 150 KB.
+// Optional slug arguments recapture only those games. Loads bypass the HTTP cache.
 
 import { createRequire } from "node:module";
 import { execFile } from "node:child_process";
-import { mkdir, readFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import os from "node:os";
 import path from "node:path";
@@ -19,11 +21,36 @@ const execFileAsync = promisify(execFile);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = path.join(root, "screenshots");
 const chrome = process.env.CHROME_PATH || "/usr/bin/google-chrome";
+const only = new Set(process.argv.slice(2));
 
 async function openGame(browser, slug) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-  await page.goto(`https://impulsebsd.github.io/${slug}/`, { waitUntil: "domcontentloaded", timeout: 45000 });
-  await page.waitForTimeout(1400);
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const page = await context.newPage();
+  const client = await context.newCDPSession(page);
+  await client.send("Network.setCacheDisabled", { cacheDisabled: true });
+  if (slug === "impulse-arena") {
+    await page.addInitScript(() => {
+      localStorage.setItem("impulse-arena-settings-v1", JSON.stringify({
+        tutorialDone: true,
+        map: "yard",
+        quality: "high",
+        autoFireTouched: true,
+      }));
+    });
+  }
+  const stamp = Date.now();
+  const url = `https://impulsebsd.github.io/${slug}/?nocache=${stamp}`;
+  await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45000 });
+  await page.evaluate(async () => {
+    const regs = await navigator.serviceWorker?.getRegistrations?.() ?? [];
+    await Promise.all(regs.map((reg) => reg.unregister()));
+    if (typeof caches !== "undefined") {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((key) => caches.delete(key)));
+    }
+  });
+  await page.goto(`${url}&fresh=1`, { waitUntil: "domcontentloaded", timeout: 45000 });
+  await page.waitForTimeout(900);
   return page;
 }
 
@@ -40,6 +67,15 @@ async function hideAim(page) {
       }
     }
   });
+}
+
+async function clickNamed(page, pattern) {
+  const target = page.getByRole("button", { name: pattern }).first();
+  if (await target.count()) {
+    await target.click({ timeout: 1500 }).catch(() => {});
+    return true;
+  }
+  return false;
 }
 
 const drivers = {
@@ -59,17 +95,45 @@ const drivers = {
     await page.waitForTimeout(700);
   },
   async "impulse-cards"(page) {
+    await page.waitForFunction(() => window.__IMPULSE_DEBUG__, null, { timeout: 20000 });
     await button(page, "Let's Play");
-    await page.waitForTimeout(300);
-    await button(page, "PLAY");
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(250);
+    await page.getByRole("button", { name: "PLAY", exact: true }).click();
+    await page.waitForTimeout(350);
     await button(page, "START RUN");
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(800);
     await button(page, "Select");
-    await page.waitForTimeout(1500);
-    for (const x of [420, 530, 640, 750, 860]) await page.mouse.click(x, 580);
-    await page.keyboard.press("Space");
     await page.waitForTimeout(900);
+    await page.waitForFunction(() => window.__IMPULSE_DEBUG__.getState().phase === "PLAYING", null, { timeout: 15000 });
+    const dealt = await page.evaluate(() => {
+      const debug = window.__IMPULSE_DEBUG__;
+      const state = debug.getState();
+      const byId = new Map((state.fullDeck || []).map((card) => [card.id, card]));
+      const groups = new Map();
+      for (const id of state.hand || []) {
+        const card = byId.get(id);
+        if (!card) continue;
+        const list = groups.get(card.rank) || [];
+        list.push(id);
+        groups.set(card.rank, list);
+      }
+      const picked = [...groups.values()].sort((a, b) => b.length - a.length).flat().slice(0, 5);
+      for (const cardId of picked) debug.dispatch({ type: "TOGGLE_SELECT_CARD", cardId });
+      debug.dispatch({ type: "PLAY_HAND" });
+      const after = debug.getState();
+      return { picked: picked.length, phase: after.phase, error: after.lastError };
+    });
+    if (!dealt.picked || dealt.error) throw new Error(`cards play failed: ${dealt.error || "empty hand"}`);
+    await page.waitForFunction(() => window.__IMPULSE_DEBUG__.getState().phase === "SCORING", null, { timeout: 12000 });
+    let best = { score: -1, file: "" };
+    for (let frame = 0; frame < 7; frame += 1) {
+      await page.waitForTimeout(180);
+      const file = path.join(os.tmpdir(), `cards-frame-${frame}.png`);
+      await page.screenshot({ path: file });
+      const score = await scoreCardFrame(file);
+      if (score > best.score) best = { score, file };
+    }
+    page._shot = best.file;
   },
   async "impulse-circuit"(page) {
     await button(page, "PLAY CAMPAIGN");
@@ -84,46 +148,116 @@ const drivers = {
     await page.keyboard.up("ArrowRight");
   },
   async "impulse-n-fred"(page) {
+    await page.waitForFunction(() => window.__KRUNKED_DEBUG__, null, { timeout: 20000 });
     await button(page, /PLAY EXPEDITION/);
     await page.waitForTimeout(500);
     await page.keyboard.press("Enter");
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(700);
     await page.getByRole("button", { name: /Got it/i }).click().catch(() => {});
-    await page.waitForTimeout(400);
-    await page.keyboard.down("d");
-    await page.keyboard.press("Space");
-    await page.waitForTimeout(180);
-    await page.keyboard.up("d");
-  },
-  async "impulse-skybreaker"(page) {
-    await button(page, "FIRST FLIGHT");
-    await page.waitForTimeout(1200);
-    await page.getByText("LAUNCH").first().click().catch(async () => {
-      await page.keyboard.press("Enter");
+    await page.waitForTimeout(300);
+    await page.evaluate(() => {
+      window.__KRUNKED_DEBUG__.setInputOverride(
+        { moveX: 1, jump: false, grab: true },
+        { moveX: -1, jump: false, grab: true },
+      );
     });
     await page.waitForTimeout(1600);
-    await page.keyboard.down("ArrowUp");
-    await page.keyboard.down("Space");
-    await page.waitForTimeout(1400);
-    await page.keyboard.up("Space");
-    await page.keyboard.up("ArrowUp");
+    await page.evaluate(() => {
+      window.__KRUNKED_DEBUG__.setInputOverride(
+        { moveX: 0.3, jump: true, grab: true },
+        { moveX: -0.3, jump: true, grab: true },
+      );
+    });
+    await page.waitForTimeout(700);
+    await page.evaluate(() => window.__KRUNKED_DEBUG__.clearInputOverride());
+    await page.waitForFunction(() => document.querySelectorAll(".kf-toast").length === 0, null, { timeout: 6000 }).catch(() => {});
+    await page.waitForTimeout(300);
+  },
+  async "impulse-skybreaker"(page) {
+    await page.waitForFunction(() => window.__SKYBREAKER_DEBUG__, null, { timeout: 20000 });
+    await button(page, /FIRST FLIGHT|CONTINUE/);
+    await page.waitForFunction(() => {
+      const phase = window.__SKYBREAKER_DEBUG__.getState().phase;
+      return phase === "hangar" || phase === "playing";
+    }, null, { timeout: 20000 });
+    const phase = await page.evaluate(() => window.__SKYBREAKER_DEBUG__.getState().phase);
+    if (phase !== "playing") {
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(() => window.__SKYBREAKER_DEBUG__.getState().phase === "playing", null, { timeout: 20000 });
+    }
+    await page.waitForFunction(() => {
+      const debug = window.__SKYBREAKER_DEBUG__;
+      const state = debug.getState();
+      const turn = state.tick % 90 < 30;
+      debug.setInput({ thrust: true, fire: true, right: turn, left: false });
+      return state.phase === "playing" && state.enemyCount >= 1 && state.projectileCount >= 2;
+    }, null, { timeout: 25000 });
+    let best = { score: -1, file: "" };
+    for (let frame = 0; frame < 8; frame += 1) {
+      await page.evaluate((turn) => {
+        window.__SKYBREAKER_DEBUG__.setInput({ thrust: true, fire: true, right: turn, left: false });
+      }, frame % 3 !== 2);
+      await page.waitForTimeout(260);
+      const file = path.join(os.tmpdir(), `sky-frame-${frame}.png`);
+      await page.screenshot({ path: file });
+      const score = await scoreSkyFrame(file);
+      if (score > best.score) best = { score, file };
+    }
+    page._shot = best.file;
   },
   async "impulse-tato"(page) {
+    await page.waitForFunction(() => window.__KRUNKED_DEBUG__, null, { timeout: 20000 });
     await button(page, /NEW RUN/);
-    await page.waitForTimeout(700);
-    for (let i = 0; i < 4; i += 1) {
-      await page.keyboard.press("Enter");
-      await page.waitForTimeout(700);
+    for (let step = 0; step < 8; step += 1) {
+      const screen = await page.evaluate(() => window.__KRUNKED_DEBUG__.getState().screen);
+      if (screen === "combat") break;
+      const clicked = await clickNamed(page, /SELECT|CONFIRM|CONTINUE|START|BEGIN|FIGHT|PLAY|NEXT/i);
+      if (!clicked) await page.keyboard.press("Enter");
+      await page.waitForTimeout(350);
     }
-    await page.getByRole("button", { name: /GOT IT/i }).click().catch(() => {});
-    await page.waitForTimeout(300);
-    await page.keyboard.down("d");
-    await page.mouse.move(760, 280);
-    await page.mouse.down();
-    await page.waitForTimeout(700);
-    await page.keyboard.press("f");
-    await page.mouse.up();
-    await page.keyboard.up("d");
+    await page.waitForFunction(() => window.__KRUNKED_DEBUG__.getState().screen === "combat", null, { timeout: 15000 });
+    await page.getByRole("button", { name: /GOT IT/i }).click({ timeout: 3000 }).catch(() => {});
+    await page.evaluate(() => {
+      const debug = window.__KRUNKED_DEBUG__;
+      const state = debug.getState();
+      if (!state.autoAim) debug.dispatch({ type: "toggle_auto_aim" });
+      debug.dispatch({ type: "debug_set_godmode", enabled: true });
+    });
+    const dirs = ["KeyA", "KeyW", "KeyD", "KeyS"];
+    let caught = false;
+    for (let step = 0; step < 40; step += 1) {
+      const snap = await page.evaluate(() => {
+        const debug = window.__KRUNKED_DEBUG__;
+        const state = debug.getState();
+        if (state.screen === "level_up") debug.dispatch({ type: "level_up_pick", index: 0 });
+        if (state.screen === "shop") debug.dispatch({ type: "shop_next_wave" });
+        if (state.screen === "crate_modal") debug.dispatch({ type: "crate_keep" });
+        const coach = document.querySelector(".kt-coach");
+        const coachOn = !!(coach && getComputedStyle(coach).display !== "none");
+        return {
+          screen: state.screen,
+          wave: state.wave,
+          enemies: (state.enemies || []).length,
+          projectiles: (state.projectiles || []).length,
+          coachOn,
+        };
+      });
+      if (snap.screen === "game_over") break;
+      if (snap.screen === "combat" && !snap.coachOn && snap.enemies >= 4 && (snap.projectiles >= 1 || step >= 12)) {
+        caught = true;
+        break;
+      }
+      const dir = dirs[step % dirs.length];
+      await page.keyboard.down(dir);
+      await page.mouse.move(520 + (step % 5) * 60, 300 + (step % 3) * 40);
+      await page.waitForTimeout(650);
+      await page.keyboard.up(dir);
+    }
+    if (!caught) throw new Error("tato never reached a visible fight");
+    await page.evaluate(() => {
+      const hints = document.querySelector(".kt-hud-hints");
+      if (hints) hints.style.visibility = "hidden";
+    });
   },
   async "impulse-bonk"(page) {
     await page.getByRole("button", { name: /GOT IT/i }).click().catch(() => {});
@@ -136,23 +270,76 @@ const drivers = {
     await page.keyboard.up("d");
   },
   async "impulse-arena"(page) {
+    await page.waitForFunction(() => window.__ARENA__, null, { timeout: 20000 });
+    await page.locator('button.map[data-map="yard"]').click();
     await button(page, "DROP IN");
-    await page.waitForTimeout(1500);
-    const skip = page.getByText(/SKIP DRILL/i).first();
-    if (await skip.count()) {
-      const box = await skip.boundingBox();
-      if (box) await page.mouse.click(box.x + box.width / 2, box.y + 8);
-    }
-    await page.waitForTimeout(600);
-    await page.mouse.click(640, 400);
-    await hideAim(page);
-    await page.mouse.move(1100, 480);
-    await page.mouse.down();
-    await page.waitForTimeout(700);
-    await page.mouse.up();
+    await page.waitForFunction(() => {
+      const snap = window.__ARENA__.snapshot();
+      return snap.mode === "playing" && snap.phase === "combat" && snap.enemies >= 3 && snap.map === "yard";
+    }, null, { timeout: 90000 });
+    // Live spawns path in across the yard, so only one Skitter reaches the camera.
+    // Frame the same wave's Skitter, caster, and bulwark together once combat has started.
+    await page.evaluate(() => window.__ARENA__.pose("wave"));
+    await page.waitForFunction(() => {
+      const snap = window.__ARENA__.snapshot();
+      return snap.phase === "combat" && snap.enemies >= 3 && snap.wave >= 3;
+    }, null, { timeout: 15000 });
+    await page.evaluate(() => {
+      const banner = document.getElementById("banner");
+      if (banner) banner.hidden = true;
+      window.__ARENA__.command({ fire: true, seconds: 0.25 });
+    });
+    await page.waitForTimeout(280);
     await hideAim(page);
   },
 };
+
+async function scoreCardFrame(file) {
+  const script = `
+from PIL import Image
+im = Image.open(__import__("sys").argv[1]).convert("RGB")
+w, h = im.size
+px = im.load()
+faces = backs = 0
+for y in range(int(h * 0.18), int(h * 0.62), 2):
+    for x in range(int(w * 0.28), int(w * 0.86), 2):
+        r, g, b = px[x, y]
+        if r > 210 and g > 190 and b > 160:
+            faces += 1
+        if r < 70 and b > 70 and g < 60 and b > r + 20:
+            backs += 1
+print(faces - backs * 2)
+`;
+  const { stdout } = await execFileAsync("python3", ["-c", script, file]);
+  return Number(stdout.trim()) || 0;
+}
+
+async function scoreSkyFrame(file) {
+  const script = `
+from PIL import Image
+im = Image.open(__import__("sys").argv[1]).convert("RGB")
+w, h = im.size
+px = im.load()
+ship = enemy = bullet = 0
+cx, cy = w * 0.5, h * 0.62
+sun2 = (h * 0.2) ** 2
+for y in range(0, h, 2):
+    for x in range(0, w, 2):
+        r, g, b = px[x, y]
+        in_sun = (x - cx) ** 2 + (y - cy) ** 2 < sun2
+        if y > h * 0.58 and r > 215 and g > 185 and b > 145 and not in_sun:
+            ship += 1
+        if in_sun or y < 12 or x < 12 or x > w - 12:
+            continue
+        if r > 145 and b > 120 and g < 165 and r + b > g + 150:
+            enemy += 1
+        if r > 205 and 70 < g < 185 and b < 85:
+            bullet += 1
+print((enemy + bullet * 3) if ship > 25 else enemy // 4)
+`;
+  const { stdout } = await execFileAsync("python3", ["-c", script, file]);
+  return Number(stdout.trim()) || 0;
+}
 
 async function writeWebp(pngPath, dest, width) {
   const script = `
@@ -173,11 +360,20 @@ print(os.path.getsize(dest))
 }
 
 const catalog = JSON.parse(await readFile(path.join(root, "games.json"), "utf8"));
-const live = catalog.games.filter((game) => game.status === "live" && drivers[game.slug]);
+const live = catalog.games.filter((game) => game.status === "live" && drivers[game.slug] && (only.size === 0 || only.has(game.slug)));
 const browser = await chromium.launch({
   executablePath: chrome,
   headless: true,
-  args: ["--no-sandbox", "--disable-dev-shm-usage", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"],
+  args: [
+    "--no-sandbox",
+    "--disable-dev-shm-usage",
+    "--use-angle=swiftshader",
+    "--enable-webgl",
+    "--ignore-gpu-blocklist",
+    "--disable-background-timer-throttling",
+    "--disable-renderer-backgrounding",
+    "--disable-backgrounding-occluded-windows",
+  ],
 });
 await mkdir(outDir, { recursive: true });
 
@@ -186,14 +382,18 @@ for (const game of live) {
   try {
     await drivers[game.slug](page);
     const png = path.join(os.tmpdir(), `impulse-${game.slug}.png`);
-    await page.screenshot({ path: png });
+    if (page._shot) await copyFile(page._shot, png);
+    else await page.screenshot({ path: png });
     const wide = await writeWebp(png, path.join(outDir, `${game.slug}-1280.webp`), 1280);
     const narrow = await writeWebp(png, path.join(outDir, `${game.slug}-640.webp`), 640);
     console.log(`${game.slug} ${Math.round(wide / 1024)}KB ${Math.round(narrow / 1024)}KB`);
   } catch (error) {
     console.error(`${game.slug} failed: ${error.message}`);
+    const png = path.join(os.tmpdir(), `impulse-${game.slug}-failed.png`);
+    await page.screenshot({ path: png }).catch(() => {});
+    console.error(`saved ${png}`);
     process.exitCode = 1;
   }
-  await page.close();
+  await page.context().close();
 }
 await browser.close();
