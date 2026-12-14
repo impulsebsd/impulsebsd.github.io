@@ -83,6 +83,19 @@
       "ground": "#14101f",
       "thumbnail": null,
       "motif": "iris"
+    },
+    {
+      "name": "Impulse Arena",
+      "slug": "impulse-arena",
+      "tagline": "Wave survival in the kiln.",
+      "playUrl": "https://impulsebsd.github.io/impulse-arena/",
+      "sourceUrl": "https://github.com/impulsebsd/impulse-arena",
+      "status": "live",
+      "original": true,
+      "accents": ["#d23c4a", "#e8dcc8", "#c6e04a"],
+      "ground": "#141210",
+      "thumbnail": null,
+      "motif": "kiln"
     }
   ]
 }

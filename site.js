@@ -8,6 +8,7 @@ const GROUNDS = {
   merkaba: "#16110e",
   "star-tiles": "#140e0c",
   iris: "#14101f",
+  kiln: "#141210",
 };
 
 function el(name, attrs, kids) {
@@ -242,6 +243,15 @@ function drawIris(ink, ink2, ink3) {
   return g;
 }
 
+function drawKiln(ink, ink2, ink3) {
+  const g = el("g", { fill: "none", "stroke-linecap": "round" });
+  g.append(circle(80, 78, 40, { stroke: ink2, "stroke-width": "0.75", "stroke-opacity": "0.4" }));
+  g.append(circle(80, 78, 22, { stroke: ink, "stroke-width": "1.05", "stroke-opacity": "0.85" }));
+  g.append(line(80, 100, 80, 124, { stroke: ink3, "stroke-width": "1.1", "stroke-opacity": "0.8" }));
+  g.append(circle(80, 78, 2.2, { fill: ink3, stroke: "none" }));
+  return g;
+}
+
 const MOTIFS = {
   flower: drawFlower,
   "sri-yantra": drawYantra,
@@ -250,6 +260,7 @@ const MOTIFS = {
   merkaba: drawMerkaba,
   "star-tiles": drawTiles,
   iris: drawIris,
+  kiln: drawKiln,
 };
 
 function artSvg(game, index) {
@@ -312,6 +323,7 @@ function normalize(raw, index) {
     thumbnail: safeUrl(typeof raw.thumbnail === "string" ? raw.thumbnail : ""),
     motif,
     ground: hexColor(raw.ground, GROUNDS[motif] || "#100e16"),
+    original: raw.original === true,
   };
 }
 
@@ -349,6 +361,7 @@ function renderCard(game, index) {
   article.className = "plate";
   article.id = game.slug;
   article.dataset.status = game.status;
+  if (game.original) article.dataset.origin = "original";
   article.style.setProperty("--accent", game.accents[0]);
 
   const art = document.createElement("div");
@@ -383,6 +396,12 @@ function renderCard(game, index) {
   tagline.className = "tagline";
   tagline.textContent = game.tagline;
   body.append(title, tagline);
+  if (game.original) {
+    const origin = document.createElement("p");
+    origin.className = "origin";
+    origin.textContent = "Original";
+    body.append(origin);
+  }
 
   const actions = document.createElement("div");
   actions.className = game.status === "live" ? "actions actions-live" : "actions";
