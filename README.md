@@ -17,9 +17,14 @@ Edit [`games.json`](games.json). Append one object to the `games` array. The arr
   "sourceUrl": "https://github.com/impulsebsd/impulse-example",
   "status": "coming-soon",
   "accents": ["#7af0ff", "#e4c27a"],
-  "ground": "#07091c",
-  "thumbnail": null,
-  "motif": "flower"
+  "original": false,
+  "screenshot": {
+    "src": "screenshots/impulse-example-1280.webp",
+    "srcset": "screenshots/impulse-example-640.webp 640w, screenshots/impulse-example-1280.webp 1280w",
+    "width": 1280,
+    "height": 720,
+    "alt": "Impulse Example gameplay"
+  }
 }
 ```
 
@@ -31,11 +36,20 @@ Edit [`games.json`](games.json). Append one object to the `games` array. The arr
 | `playUrl` | yes | Root-relative path (`/impulse-example/`) or `https` URL. Used only when the game is live. |
 | `sourceUrl` | yes | `https` URL of the repository. |
 | `status` | yes | `"live"` or `"coming-soon"`. |
-| `accents` | yes | One to three `#rrggbb` ink colors. |
-| `thumbnail` | no | `null`, a root-relative image path, or an `https` image URL. If it is missing or fails to load, the motif is drawn. |
-| `motif` | no | Plate geometry when there is no thumbnail. One of `flower`, `sri-yantra`, `metatron`, `spiral`, `merkaba`, `star-tiles`, `iris`, `kiln`. Defaults to `flower`. |
-| `ground` | no | `#rrggbb` plate background. Each motif has a default. |
+| `accents` | yes | One to three `#rrggbb` ink colors for the card border and title glow. |
+| `screenshot` | no | Gameplay image. `src` is the 1280-wide WebP, `srcset` adds the 640-wide variant, and `alt` describes the shot. |
 | `original` | no | Set `true` when the game is not a krunked-fpv remaster. The card says Original, and the footer credit does not cover it. |
+
+## Refresh screenshots
+
+`scripts/capture-screenshots.mjs` opens each live game, drives it into play, and writes `screenshots/<slug>-1280.webp` and `screenshots/<slug>-640.webp`.
+
+```bash
+npm install playwright-core
+CHROME_PATH=/usr/bin/google-chrome node scripts/capture-screenshots.mjs
+```
+
+Pillow writes the WebP files. Each file is kept under about 150 KB.
 
 ## Mark a game live
 

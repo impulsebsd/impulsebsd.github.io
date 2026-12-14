@@ -7,10 +7,18 @@
       "playUrl": "https://impulsebsd.github.io/impulse-ftl/",
       "sourceUrl": "https://github.com/impulsebsd/impulse-ftl",
       "status": "live",
-      "accents": ["#5cefff", "#8d74ff", "#f3ecdf"],
-      "ground": "#07091c",
-      "thumbnail": null,
-      "motif": "flower"
+      "accents": [
+        "#5cefff",
+        "#8d74ff",
+        "#f3ecdf"
+      ],
+      "screenshot": {
+        "src": "screenshots/impulse-ftl-1280.webp",
+        "srcset": "screenshots/impulse-ftl-640.webp 640w, screenshots/impulse-ftl-1280.webp 1280w",
+        "width": 1280,
+        "height": 720,
+        "alt": "Impulse FTL in combat against a hostile ship"
+      }
     },
     {
       "name": "Impulse Cards",
@@ -19,10 +27,18 @@
       "playUrl": "https://impulsebsd.github.io/impulse-cards/",
       "sourceUrl": "https://github.com/impulsebsd/impulse-cards",
       "status": "live",
-      "accents": ["#e4c27a", "#f6f1e6", "#9a8cff"],
-      "ground": "#120a24",
-      "thumbnail": null,
-      "motif": "sri-yantra"
+      "accents": [
+        "#e4c27a",
+        "#f6f1e6",
+        "#9a8cff"
+      ],
+      "screenshot": {
+        "src": "screenshots/impulse-cards-1280.webp",
+        "srcset": "screenshots/impulse-cards-640.webp 640w, screenshots/impulse-cards-1280.webp 1280w",
+        "width": 1280,
+        "height": 720,
+        "alt": "Impulse Cards scoring a played hand"
+      }
     },
     {
       "name": "Impulse Circuit",
@@ -31,10 +47,18 @@
       "playUrl": "https://impulsebsd.github.io/impulse-circuit/",
       "sourceUrl": "https://github.com/impulsebsd/impulse-circuit",
       "status": "live",
-      "accents": ["#3ef0d0", "#ff4f9a", "#d7fff6"],
-      "ground": "#061412",
-      "thumbnail": null,
-      "motif": "metatron"
+      "accents": [
+        "#3ef0d0",
+        "#ff4f9a",
+        "#d7fff6"
+      ],
+      "screenshot": {
+        "src": "screenshots/impulse-circuit-1280.webp",
+        "srcset": "screenshots/impulse-circuit-640.webp 640w, screenshots/impulse-circuit-1280.webp 1280w",
+        "width": 1280,
+        "height": 720,
+        "alt": "Impulse Circuit fighting a drone"
+      }
     },
     {
       "name": "Impulse N-Fred",
@@ -43,10 +67,18 @@
       "playUrl": "https://impulsebsd.github.io/impulse-n-fred/",
       "sourceUrl": "https://github.com/impulsebsd/impulse-n-fred",
       "status": "live",
-      "accents": ["#3ddc8a", "#f0b429", "#ff7ab6"],
-      "ground": "#07140f",
-      "thumbnail": null,
-      "motif": "spiral"
+      "accents": [
+        "#3ddc8a",
+        "#f0b429",
+        "#ff7ab6"
+      ],
+      "screenshot": {
+        "src": "screenshots/impulse-n-fred-1280.webp",
+        "srcset": "screenshots/impulse-n-fred-640.webp 640w, screenshots/impulse-n-fred-1280.webp 1280w",
+        "width": 1280,
+        "height": 720,
+        "alt": "Impulse N-Fred climbing with a tethered partner"
+      }
     },
     {
       "name": "Impulse Skybreaker",
@@ -55,10 +87,18 @@
       "playUrl": "https://impulsebsd.github.io/impulse-skybreaker/",
       "sourceUrl": "https://github.com/impulsebsd/impulse-skybreaker",
       "status": "live",
-      "accents": ["#f0c14a", "#7ec8ff", "#ff8b6a"],
-      "ground": "#16110e",
-      "thumbnail": null,
-      "motif": "merkaba"
+      "accents": [
+        "#f0c14a",
+        "#7ec8ff",
+        "#ff8b6a"
+      ],
+      "screenshot": {
+        "src": "screenshots/impulse-skybreaker-1280.webp",
+        "srcset": "screenshots/impulse-skybreaker-640.webp 640w, screenshots/impulse-skybreaker-1280.webp 1280w",
+        "width": 1280,
+        "height": 720,
+        "alt": "Impulse Skybreaker flying toward enemy craft"
+      }
     },
     {
       "name": "Impulse Tato",
@@ -67,10 +107,18 @@
       "playUrl": "https://impulsebsd.github.io/impulse-tato/",
       "sourceUrl": "https://github.com/impulsebsd/impulse-tato",
       "status": "live",
-      "accents": ["#e07a45", "#3ecfcf", "#f0e2cf"],
-      "ground": "#140e0c",
-      "thumbnail": null,
-      "motif": "star-tiles"
+      "accents": [
+        "#e07a45",
+        "#3ecfcf",
+        "#f0e2cf"
+      ],
+      "screenshot": {
+        "src": "screenshots/impulse-tato-1280.webp",
+        "srcset": "screenshots/impulse-tato-640.webp 640w, screenshots/impulse-tato-1280.webp 1280w",
+        "width": 1280,
+        "height": 720,
+        "alt": "Impulse Tato surviving a wave"
+      }
     },
     {
       "name": "Impulse Bonk",
@@ -79,10 +127,18 @@
       "playUrl": "https://impulsebsd.github.io/impulse-bonk/",
       "sourceUrl": "https://github.com/impulsebsd/impulse-bonk",
       "status": "live",
-      "accents": ["#9a7dff", "#f4efe6", "#e2a15a"],
-      "ground": "#14101f",
-      "thumbnail": null,
-      "motif": "iris"
+      "accents": [
+        "#9a7dff",
+        "#f4efe6",
+        "#e2a15a"
+      ],
+      "screenshot": {
+        "src": "screenshots/impulse-bonk-1280.webp",
+        "srcset": "screenshots/impulse-bonk-640.webp 640w, screenshots/impulse-bonk-1280.webp 1280w",
+        "width": 1280,
+        "height": 720,
+        "alt": "Impulse Bonk fighting in a dusk meadow"
+      }
     },
     {
       "name": "Impulse Arena",
@@ -92,10 +148,18 @@
       "sourceUrl": "https://github.com/impulsebsd/impulse-arena",
       "status": "live",
       "original": true,
-      "accents": ["#d23c4a", "#e8dcc8", "#c6e04a"],
-      "ground": "#141210",
-      "thumbnail": null,
-      "motif": "kiln"
+      "accents": [
+        "#d23c4a",
+        "#e8dcc8",
+        "#c6e04a"
+      ],
+      "screenshot": {
+        "src": "screenshots/impulse-arena-1280.webp",
+        "srcset": "screenshots/impulse-arena-640.webp 640w, screenshots/impulse-arena-1280.webp 1280w",
+        "width": 1280,
+        "height": 720,
+        "alt": "Impulse Arena aiming a weapon inside the kiln"
+      }
     }
   ]
 }
