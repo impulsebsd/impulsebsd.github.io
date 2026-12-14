@@ -1,7 +1,7 @@
 {
   "name": "Impulse Games",
   "short_name": "Impulse",
-  "description": "A browser arcade of remastered games, including FTL, Cards, Circuit, N-Fred, Skybreaker, Tato, and Bonk.",
+  "description": "A browser arcade of FTL, Cards, Circuit, N-Fred, Skybreaker, Tato, Bonk, and original Impulse Arena.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
