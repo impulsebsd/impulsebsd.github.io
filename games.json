@@ -71,6 +71,18 @@
       "ground": "#140e0c",
       "thumbnail": null,
       "motif": "star-tiles"
+    },
+    {
+      "name": "Impulse Bonk",
+      "slug": "impulse-bonk",
+      "tagline": "3D fox speed-brawler. Build an Impulse shockwave.",
+      "playUrl": "https://impulsebsd.github.io/impulse-bonk/",
+      "sourceUrl": "https://github.com/impulsebsd/impulse-bonk",
+      "status": "live",
+      "accents": ["#9a7dff", "#f4efe6", "#e2a15a"],
+      "ground": "#14101f",
+      "thumbnail": null,
+      "motif": "iris"
     }
   ]
 }

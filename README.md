@@ -2,7 +2,7 @@
 
 Browser arcade for Bryan's remastered games. The site is static files at the repository root. GitHub Pages serves `main` with no build. `.nojekyll` keeps Jekyll from touching those files.
 
-Live titles today: [Impulse FTL](https://impulsebsd.github.io/impulse-ftl/), [Impulse Cards](https://impulsebsd.github.io/impulse-cards/), [Impulse Circuit](https://impulsebsd.github.io/impulse-circuit/), [Impulse N-Fred](https://impulsebsd.github.io/impulse-n-fred/), [Impulse Skybreaker](https://impulsebsd.github.io/impulse-skybreaker/), and [Impulse Tato](https://impulsebsd.github.io/impulse-tato/).
+Live titles today: [Impulse FTL](https://impulsebsd.github.io/impulse-ftl/), [Impulse Cards](https://impulsebsd.github.io/impulse-cards/), [Impulse Circuit](https://impulsebsd.github.io/impulse-circuit/), [Impulse N-Fred](https://impulsebsd.github.io/impulse-n-fred/), [Impulse Skybreaker](https://impulsebsd.github.io/impulse-skybreaker/), [Impulse Tato](https://impulsebsd.github.io/impulse-tato/), and [Impulse Bonk](https://impulsebsd.github.io/impulse-bonk/).
 
 ## Add a game
 
@@ -33,7 +33,7 @@ Edit [`games.json`](games.json). Append one object to the `games` array. The arr
 | `status` | yes | `"live"` or `"coming-soon"`. |
 | `accents` | yes | One to three `#rrggbb` ink colors. |
 | `thumbnail` | no | `null`, a root-relative image path, or an `https` image URL. If it is missing or fails to load, the motif is drawn. |
-| `motif` | no | Plate geometry when there is no thumbnail. One of `flower`, `sri-yantra`, `metatron`, `spiral`, `merkaba`, `star-tiles`. Defaults to `flower`. |
+| `motif` | no | Plate geometry when there is no thumbnail. One of `flower`, `sri-yantra`, `metatron`, `spiral`, `merkaba`, `star-tiles`, `iris`. Defaults to `flower`. |
 | `ground` | no | `#rrggbb` plate background. Each motif has a default. |
 
 ## Mark a game live
